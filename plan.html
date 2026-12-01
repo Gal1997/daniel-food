@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>תפריט החלפות לחיטוב</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700&family=Assistant:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a sticky day-total bar over five rows of tap-to-pick meal cards, then reference blocks. Right-to-left. */
+:root {
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --fg: #16201b;
+  --muted: #5a6a62;
+  --line: #d9e2dd;
+  --accent: #1d7a58;
+  --accent-soft: #e4f2ec;
+  --protein: #3d5bd9;
+  --sweet: #b0447a;
+  --sweet-soft: #f9e6ef;
+  --warn: #a86a12;
+  --over: #b93a2c;
+  --band: rgba(29, 122, 88, 0.16);
+  --font-display: "Rubik", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Assistant", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1412; --surface: #161f1b; --fg: #e4ece8; --muted: #93a49b; --line: #2a3530;
+    --accent: #52c49b; --accent-soft: #183229; --protein: #93a6ff;
+    --sweet: #f08cbc; --sweet-soft: #3a1d2b;
+    --warn: #e2a84a; --over: #f07a6a; --band: rgba(82, 196, 155, 0.2);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #161f1b; --fg: #e4ece8; --muted: #93a49b; --line: #2a3530;
+  --accent: #52c49b; --accent-soft: #183229; --protein: #93a6ff;
+  --sweet: #f08cbc; --sweet-soft: #3a1d2b;
+  --warn: #e2a84a; --over: #f07a6a; --band: rgba(82, 196, 155, 0.2);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; direction: rtl;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+.wrap {
+  max-width: 1100px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.12; }
+h2 { font-size: 22px; line-height: 1.25; }
+h3 { font-size: 16.5px; line-height: 1.3; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--accent); }
+
+/* Intro */
+.intro { padding-block: 28px 20px; display: grid; gap: 14px; }
+.intro .lede { max-width: 64ch; color: var(--muted); font-size: 17px; }
+.built { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.built li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+.built b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 15.5px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 4px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.stat .k { font-size: 13px; color: var(--muted); }
+.stat .v { font-family: var(--font-display); font-size: clamp(18px, 4.8vw, 22px); font-weight: 700; white-space: nowrap; }
+.stat .s { font-size: 13.5px; color: var(--muted); }
+
+/* Sticky totals */
+.totals {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.totals .wrap { padding-block: 12px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.meter { flex: 1 1 200px; min-width: 0; display: grid; gap: 5px; }
+.meter .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.meter .label { font-size: 14px; font-weight: 700; color: var(--muted); }
+.meter .num { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+.meter .num small { font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--muted); }
+.track { position: relative; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.track .zone { position: absolute; top: 0; bottom: 0; background: var(--band); }
+.track .fill { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); transition: width .25s ease; }
+.meter.protein .fill { background: var(--protein); }
+.pill { font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.pill.warn { color: var(--warn); background: transparent; border: 1px solid var(--warn); }
+.pill.over { color: var(--over); background: transparent; border: 1px solid var(--over); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button.btn {
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); min-height: 40px;
+}
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.btn:hover { border-color: var(--accent); }
+button.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copybox { width: 100%; display: grid; gap: 6px; }
+.copybox label { font-size: 14px; }
+.copybox textarea { width: 100%; min-height: 120px; font: inherit; font-size: 16px; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+
+/* Meal rows */
+main { padding-block: 8px 40px; display: grid; gap: 34px; }
+.meal { display: grid; gap: 12px; padding-top: 18px; }
+.meal header { display: grid; gap: 2px; }
+.meal header .when { font-size: 13px; font-weight: 700; color: var(--accent); }
+.meal header .muted { font-size: 15px; }
+.meal.sweet header .when { color: var(--sweet); }
+.options { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.opt { position: relative; min-width: 0; }
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.opt label {
+  height: 100%; display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+  transition: border-color .15s ease, background .15s ease;
+}
+.opt label:hover { border-color: var(--accent); }
+.opt input:checked + label { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.meal.sweet .opt input:checked + label { border-color: var(--sweet); box-shadow: inset 0 0 0 1px var(--sweet); background: var(--sweet-soft); }
+.opt input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt .top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.check {
+  flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line);
+  display: grid; place-items: center; margin-top: 1px;
+}
+.opt input:checked + label .check { background: var(--accent); border-color: var(--accent); }
+.meal.sweet .opt input:checked + label .check { background: var(--sweet); border-color: var(--sweet); }
+.opt input:checked + label .check::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--surface); }
+.tag { align-self: flex-start; font-size: 13px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; }
+.opt ul { margin: 0; padding-inline-start: 18px; padding-inline-end: 0; font-size: 14.5px; color: var(--muted); display: grid; gap: 2px; flex: 1; }
+.opt .note { font-size: 14.5px; color: var(--muted); flex: 1; }
+.macros { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
+.macros .kcal { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+.macros .kcal small { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--muted); }
+.macros .m { font-size: 13.5px; color: var(--muted); }
+.macros .m.p { color: var(--protein); font-weight: 700; }
+
+/* Reference */
+.ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.rules { margin: 0; padding-inline-start: 20px; padding-inline-end: 0; display: grid; gap: 8px; }
+.rules b { font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: start; padding-block: 8px; padding-inline: 0 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; font-weight: 700; color: var(--muted); }
+.shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.shop h3 { font-size: 15px; margin-bottom: 4px; }
+.shop ul { margin: 0; padding-inline-start: 18px; padding-inline-end: 0; font-size: 14.5px; color: var(--muted); }
+footer { padding-block: 0 40px; font-size: 14px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 520px) {
+  .totals .wrap { gap: 8px 14px; padding-block: 8px; }
+  .meter { flex: 1 1 130px; gap: 3px; }
+  .meter .num { font-size: 17px; }
+  .meter .row:first-child { flex-wrap: wrap; gap: 2px 6px; }
+  .pill { font-size: 12px; padding: 1px 7px; white-space: normal; }
+  .actions { flex: 1 1 100%; }
+  .actions .btn { flex: 1; padding-block: 6px; min-height: 36px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap intro">
+  <span class="eyebrow">בנוי מהתשובות שלך</span>
+  <h1>תפריט החלפות לחיטוב</h1>
+  <p class="lede">בוחרים כרטיס אחד לכל חלק ביום. כל שילוב יוצא בערך 1,500 קק״ל עם הרבה חלבון, כך שלא צריך לספור כלום. הפס למעלה מחשב את היום תוך כדי בחירה.</p>
+  <ul class="built">
+    <li><b>רק מה שסימנת</b>בלי יוגורט יווני, חלבוני ביצה, כרובית, קישואים, חצילים, כרוב או פירות ים.</li>
+    <li><b>נשנוש גדול אחר הצהריים</b>כי זה הזמן שאת הכי רעבה.</li>
+    <li><b>מתוק כל יום</b>כי עליו הכי קשה לוותר. הוא כבר בפנים, בלי רגשות אשם.</li>
+    <li><b>צהריים לקופסה, ערב ב-15 דקות</b>הכל אפשר להכין מראש או להספיק אחרי העבודה.</li>
+  </ul>
+  <div class="stats">
+    <div class="stat"><span class="k">שורפת ביום (הערכה)</span><span class="v">≈ 1,850 קק״ל</span><span class="s">עבודה משרדית + הליכות</span></div>
+    <div class="stat"><span class="k">לאכול ביום</span><span class="v">≈ 1,500 קק״ל</span><span class="s">גירעון של כ-350 קק״ל ביום</span></div>
+    <div class="stat"><span class="k">חלבון</span><span class="v">110+ ג׳</span><span class="s">שומר על שובע ועל השריר</span></div>
+    <div class="stat"><span class="k">צעדים</span><span class="v">7-8 אלף</span><span class="s">הליכה של 30 דקות עושה את רוב העבודה</span></div>
+  </div>
+</div>
+
+<div class="totals" aria-live="polite">
+  <div class="wrap">
+    <div class="meter kcal">
+      <div class="row"><span class="label">היום</span><span id="kcalPill" class="pill">בטווח</span></div>
+      <div class="row"><span class="num"><span id="kcalNum">0</span> <small>/ 1,500 קק״ל</small></span></div>
+      <div class="track" title="האזור המסומן: 1,400-1,600 קק״ל"><div class="zone" id="kcalZone"></div><div class="fill" id="kcalFill"></div></div>
+    </div>
+    <div class="meter protein">
+      <div class="row"><span class="label">חלבון</span><span id="protPill" class="pill">טוב</span></div>
+      <div class="row"><span class="num"><span id="protNum">0</span> <small>ג׳ / 110+ ג׳</small></span></div>
+      <div class="track" title="האזור המסומן: 110 ג׳ ומעלה"><div class="zone" id="protZone"></div><div class="fill" id="protFill"></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="randomBtn" type="button">יום אקראי</button>
+      <button class="btn primary" id="copyBtn" type="button">העתקת היום</button>
+    </div>
+    <div class="copybox" id="copyBox" hidden>
+      <label class="muted" for="copyText">ההעתקה לא עבדה כאן. סמני את הטקסט והעתיקי אותו.</label>
+      <textarea id="copyText" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="meals"></main>
+
+<div class="wrap" style="display:grid;gap:16px;padding-bottom:28px">
+  <h2>איך לגרום לזה לעבוד</h2>
+  <div class="ref">
+    <div class="block">
+      <h3>כללים</h3>
+      <ol class="rules">
+        <li><b>שוקלים אוכל בשבועיים הראשונים.</b> המשקלים הם אחרי בישול, אלא אם כתוב ״לא מבושל״ או ״יבשה״. אחר כך העין כבר מדייקת.</li>
+        <li><b>ירקות חופשי.</b> עגבנייה, מלפפון, פלפל, חסה, גזר, פטריות, ברוקולי, תרד, שעועית ירוקה: כמה שרוצים.</li>
+        <li><b>שמן, טחינה ורטבים נחשבים.</b> כף שמן או כף טחינה גולמית = בערך 100-120 קק״ל. עדיף ספריי, ולמדוד בכפית.</li>
+        <li><b>שתייה:</b> מים, מים בטעמים בלי סוכר, זירו, קפה עם חלב (עד 2 כוסות ביום עם חלב רגיל). מיצים ואלכוהול אוכלים את הגירעון.</li>
+        <li><b>7,000-8,000 צעדים ביום.</b> הליכה אחרי ארוחת צהריים או ערב היא הדרך הכי קלה להגיע לזה.</li>
+        <li><b>אימוני כוח 2-3 פעמים בשבוע.</b> לא חובה, אבל ככה מה שיורד זה שומן ולא שריר.</li>
+        <li><b>ארוחה אחת בחוץ בשבוע זה בסדר.</b> בסושי: 8 יחידות (סלמון, אבוקדו, מלפפון) + אדממה, במקום ארוחת הערב. בשווארמה: צלחת עם סלט, בלי צ׳יפס.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>הכנה לשבוע (שעה ביום ראשון)</h3>
+      <ol class="rules">
+        <li><b>חזה עוף:</b> כ-600 ג׳ בתנור או בסיר טיגון באוויר. מספיק לקערות הצהריים של כל השבוע.</li>
+        <li><b>אורז וקינואה:</b> סיר אחד מכל אחד, מחולקים לקופסאות.</li>
+        <li><b>סיר אחד גדול:</b> מג׳דרה, קציצות ברוטב או בולונז. 4 מנות לצהריים או לערב.</li>
+        <li><b>ירקות חתוכים:</b> גזר, מלפפון ופלפל בקופסה במקרר, מוכנים לנשנוש של אחר הצהריים.</li>
+        <li><b>במקרר תמיד:</b> יוגורט חלבון, שוקו חלבון, קוטג׳, אדממה קפוא. ככה אין רגע שאין מה לאכול.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>מעקב התקדמות</h3>
+      <ol class="rules">
+        <li><b>שוקלים 3 בקרים בשבוע,</b> אחרי השירותים ולפני האוכל. משווים ממוצע שבועי, לא ימים בודדים.</li>
+        <li><b>מצפים לירידה של כ-0.3-0.5 ק״ג בשבוע.</b> בשבוע הראשון לרוב יורד יותר (מים).</li>
+        <li><b>אין שינוי אחרי 3 שבועות?</b> בוחרים את המתוק הקטן יותר או מוסיפים 2,000 צעדים ביום. לא לרדת מתחת ל-1,300 קק״ל.</li>
+        <li><b>רעבה אחר הצהריים גם עם הנשנוש?</b> עוברים לשוקו חלבון או לאדממה (הכי משביעים), ומוסיפים ירקות.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>החלפות ששומרות על אותם מספרים</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>סוג</th><th>כל אלה בערך שווים</th></tr></thead>
+        <tbody>
+          <tr><td>פחמימה (≈ 190 קק״ל)</td><td>150 ג׳ אורז מבושל · 150 ג׳ קינואה מבושלת · 50 ג׳ פתיתים או קוסקוס (יבש) · 55 ג׳ פסטה (יבשה) · 250 ג׳ תפוחי אדמה · 4 פרוסות לחם קל</td></tr>
+          <tr><td>חלבון (≈ 30-35 ג׳)</td><td>120 ג׳ חזה עוף מבושל · 150 ג׳ דניס (לא מבושל) · 125 ג׳ בקר טחון 5% (לא מבושל) · קופסת טונה · 120 ג׳ פסטרמה הודו</td></tr>
+          <tr><td>חלבי (≈ 20-25 ג׳ חלבון)</td><td>גביע יוגורט חלבון · שוקו חלבון · 200 ג׳ קוטג׳ 3% · סקופ אבקת חלבון</td></tr>
+          <tr><td>פרי (≈ 80 קק״ל)</td><td>תפוח · בננה קטנה · 2 קלמנטינות · 250 ג׳ אבטיח או מלון · 200 ג׳ תותים · 2 קיווי</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>רשימת קניות</h3>
+    <div class="shop">
+      <div><h3>חלבון</h3><ul><li>חזה עוף</li><li>בקר טחון 5%</li><li>פילה סלמון / דניס</li><li>טונה במים</li><li>פסטרמה הודו / חזה עוף פרוס</li><li>ביצים</li><li>אדממה קפוא</li><li>אבקת חלבון (וויי)</li></ul></div>
+      <div><h3>מוצרי חלב</h3><ul><li>יוגורט חלבון (PRO / GO)</li><li>שוקו חלבון</li><li>קוטג׳ 3%</li><li>בולגרית 5%</li><li>גבינה לבנה 3%</li><li>גבינה צהובה 9% פרוסה</li><li>חלב 1%</li></ul></div>
+      <div><h3>פחמימות</h3><ul><li>לחם מלא / כוסמין</li><li>לחם קל</li><li>אורז לבן</li><li>קינואה</li><li>עדשים חומות (למג׳דרה)</li><li>פסטה</li><li>תפוחי אדמה</li><li>פירורי לחם</li><li>פריכיות אורז</li><li>גרנולה</li></ul></div>
+      <div><h3>ירקות ופירות</h3><ul><li>עגבניות, מלפפונים, פלפלים</li><li>גזר, בצל, פטריות</li><li>ברוקולי, שעועית ירוקה</li><li>חסה, תרד</li><li>תותים / פירות יער</li><li>תפוחים, בננות, קלמנטינות</li><li>אבטיח או מלון (בעונה)</li></ul></div>
+      <div><h3>תוספות ומתוקים</h3><ul><li>טחינה גולמית</li><li>ממרח חומוס</li><li>חמאת בוטנים</li><li>זיתים</li><li>שמן זית + ספריי שמן</li><li>מיונז לייט</li><li>רסק עגבניות, סויה</li><li>תבלין שווארמה</li><li>ארטיקים לייט, שוקולד חלב קטן, פודינג חלבון, פופקורן, בייגלה</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<footer class="wrap">
+  הקלוריות והמאקרו הם הערכות לפי תוויות תזונה נפוצות. בין מותגים יש הבדלים קטנים, וזה בסדר. מבוסס על גיל 27, גובה 168 ס״מ, משקל 70 ק״ג ועבודה בישיבה. זו תוכנית כללית ולא ייעוץ רפואי.
+</footer>
+
+<script>
+const MEALS = [
+  { key: "breakfast", when: "בוקר", title: "ארוחת בוקר", short: "בוקר", hint: "מהיר, הרבה חלבון. בערך 350 קק״ל.", options: [
+    { id: "b1", name: "שוקו חלבון + פרוסה", tag: "2 דק׳", items: ["שוקו חלבון (כ-25 ג׳ חלבון)", "פרוסת לחם מלא עם 30 ג׳ גבינה לבנה 3%", "מלפפון או עגבנייה", "חצי בננה"], kcal: 350, p: 32, c: 43, f: 5 },
+    { id: "b2", name: "יוגורט חלבון עם גרנולה", tag: "2 דק׳", items: ["גביע יוגורט חלבון (PRO / GO)", "30 ג׳ גרנולה", "100 ג׳ תותים או פירות יער"], kcal: 320, p: 26, c: 44, f: 6 },
+    { id: "b3", name: "טוסט גבינה + יוגורט חלבון", tag: "5 דק׳", items: ["2 פרוסות לחם קל", "2 פרוסות גבינה צהובה 9%", "עגבנייה ומלפפון בצד", "גביע יוגורט חלבון"], kcal: 345, p: 40, c: 33, f: 6 },
+    { id: "b4", name: "שייק בננה וחמאת בוטנים", tag: "3 דק׳", items: ["סקופ אבקת חלבון", "200 מ״ל חלב 1%", "בננה קטנה", "10 ג׳ חמאת בוטנים", "קרח"], kcal: 355, p: 35, c: 38, f: 9 },
+    { id: "b5", name: "בוקר ישראלי", tag: "8 דק׳", items: ["2 פרוסות לחם מלא", "125 ג׳ קוטג׳ 3%", "50 ג׳ בולגרית 5%", "סלט ירקות קטן", "3 זיתים"], kcal: 345, p: 29, c: 36, f: 10 }
+  ]},
+  { key: "lunch", when: "צהריים", title: "צהריים בקופסה", short: "צהריים", hint: "נכנס לקופסה ונלקח לעבודה. בערך 450 קק״ל. גם שאריות מארוחת ערב עובדות.", options: [
+    { id: "l1", name: "קערת עוף ואורז", tag: "הכנה מראש", items: ["120 ג׳ חזה עוף מבושל", "150 ג׳ אורז לבן מבושל", "150 ג׳ ברוקולי, גזר ופלפל", "כפית שמן זית + סויה או רוטב חריף"], kcal: 475, p: 43, c: 49, f: 9 },
+    { id: "l4", name: "קערת קינואה, עוף ואדממה", tag: "הכנה מראש", items: ["150 ג׳ קינואה מבושלת", "100 ג׳ חזה עוף מבושל", "50 ג׳ אדממה", "עגבניות שרי, מלפפון, פלפל, לימון", "כפית שמן זית"], kcal: 465, p: 44, c: 41, f: 14 },
+    { id: "l3", name: "מג׳דרה עם יוגורט חלבון", tag: "מבשלים לכמה ימים", items: ["200 ג׳ מג׳דרה (עדשים ואורז, כפית שמן למנה)", "גביע יוגורט חלבון טבעי בצד", "סלט ירקות"], kcal: 460, p: 35, c: 67, f: 6 },
+    { id: "l2", name: "כריך טונה + תפוח", tag: "5 דק׳", items: ["קופסת טונה במים, מסוננת", "כף מיונז לייט", "2 פרוסות לחם מלא", "חסה, עגבנייה, מלפפון", "תפוח"], kcal: 420, p: 35, c: 48, f: 8 },
+    { id: "l5", name: "כריך פסטרמה + יוגורט חלבון", tag: "5 דק׳", items: ["2 פרוסות לחם מלא", "100 ג׳ פסטרמה הודו / חזה עוף פרוס", "פרוסת גבינה צהובה 9%", "חסה, עגבנייה, חרדל", "גביע יוגורט חלבון"], kcal: 450, p: 55, c: 43, f: 7 }
+  ]},
+  { key: "afternoon", when: "16:00 בערך", title: "נשנוש אחר הצהריים", short: "אחר הצהריים", hint: "הזמן שאת הכי רעבה, אז הנשנוש הזה גדול ומשביע. בערך 200 קק״ל.", options: [
+    { id: "a2", name: "יוגורט חלבון + פרי", tag: "דקה", items: ["גביע יוגורט חלבון", "תפוח, בננה או 2 קלמנטינות"], kcal: 225, p: 23, c: 33, f: 1 },
+    { id: "a1", name: "שוקו חלבון", tag: "בלי הכנה", items: ["שוקו חלבון (כ-25 ג׳ חלבון)"], kcal: 190, p: 25, c: 17, f: 3 },
+    { id: "a3", name: "אדממה", tag: "5 דק׳ במיקרו", items: ["150 ג׳ אדממה קפוא (בלי תרמיל)", "מלח גס ולימון"], kcal: 180, p: 16, c: 13, f: 8 },
+    { id: "a4", name: "קוטג׳ ופריכיות", tag: "2 דק׳", items: ["125 ג׳ קוטג׳ 3%", "2 פריכיות אורז", "עגבניות שרי ומלפפון"], kcal: 190, p: 15, c: 23, f: 5 },
+    { id: "a6", name: "ירקות, חומוס ופסטרמה", tag: "2 דק׳", items: ["גזר, מלפפון, פלפל", "50 ג׳ ממרח חומוס", "50 ג׳ פסטרמה הודו"], kcal: 205, p: 15, c: 16, f: 9 },
+    { id: "a5", name: "חטיף חלבון", tag: "לוקחים ויוצאים", items: ["חטיף עד 200 קק״ל עם 15-20 ג׳ חלבון (לבדוק בתווית)"], kcal: 200, p: 18, c: 20, f: 7 }
+  ]},
+  { key: "dinner", when: "ערב", title: "ארוחת ערב ב-15 דקות", short: "ערב", hint: "בערך 450 קק״ל. מה שמסומן ״מבשלים 4 מנות״ מחזיק גם לצהריים.", options: [
+    { id: "d1", name: "שווארמה עוף בצלחת", tag: "15 דק׳", items: ["150 ג׳ חזה עוף ברצועות (לא מבושל) עם תבלין שווארמה", "כפית שמן", "כף טחינה גולמית, מדוללת במים ולימון", "סלט ישראלי", "100 ג׳ אורז מבושל או חצי פיתה"], kcal: 465, p: 41, c: 37, f: 15 },
+    { id: "d2", name: "מוקפץ עוף ואורז", tag: "15 דק׳", items: ["150 ג׳ חזה עוף (לא מבושל)", "250 ג׳ פלפל, ברוקולי, גזר, פטריות ובצל", "כף סויה + כפית שמן", "120 ג׳ אורז מבושל"], kcal: 445, p: 41, c: 47, f: 8 },
+    { id: "d4", name: "שניצל אפוי + פירה", tag: "15 דק׳ בסיר טיגון באוויר", items: ["130 ג׳ חזה עוף (לא מבושל) בפירורי לחם", "200 ג׳ תפוחי אדמה מעוכים עם קצת חלב", "סלט ישראלי"], kcal: 450, p: 39, c: 59, f: 5 },
+    { id: "d3", name: "שקשוקה עם בולגרית", tag: "15 דק׳", items: ["3 ביצים", "רוטב עגבניות ופלפלים", "50 ג׳ בולגרית 5% מפוררת", "פרוסת לחם מלא", "ספריי שמן"], kcal: 445, p: 33, c: 33, f: 18 },
+    { id: "d5", name: "סלמון, תפוחי אדמה ושעועית", tag: "15 דק׳ בסיר טיגון באוויר", items: ["120 ג׳ פילה סלמון (לא מבושל), או 150 ג׳ דניס", "200 ג׳ תפוחי אדמה (8 דק׳ במיקרוגל)", "150 ג׳ שעועית ירוקה או ברוקולי", "לימון, שום, שמיר"], kcal: 455, p: 31, c: 42, f: 16 },
+    { id: "d6", name: "פסטה בולונז", tag: "מבשלים 4 מנות", items: ["60 ג׳ פסטה (יבשה)", "125 ג׳ בקר טחון 5% (לא מבושל)", "רסק עגבניות, בצל, שום, בזיליקום"], kcal: 430, p: 35, c: 54, f: 8 },
+    { id: "d7", name: "קציצות ברוטב עם אורז", tag: "מבשלים 4 מנות", items: ["150 ג׳ בקר טחון 5% (לא מבושל) + כף פירורי לחם", "רוטב עגבניות", "100 ג׳ אורז מבושל"], kcal: 420, p: 37, c: 48, f: 8 }
+  ]},
+  { key: "treat", sweet: true, when: "מתי שבא לך", title: "המתוק (או המלוח) של היום", short: "מתוק", hint: "כל יום, בלי רגשות אשם. עד בערך 100 קק״ל.", options: [
+    { id: "t1", name: "ארטיק לייט", tag: "מתוק", items: ["ארטיק פירות או קרטיב, עד 80 קק״ל"], kcal: 70, p: 0, c: 17, f: 0 },
+    { id: "t2", name: "שוקולד חלב", tag: "מתוק", items: ["20 ג׳ (בערך 4 קוביות)"], kcal: 105, p: 2, c: 12, f: 6 },
+    { id: "t3", name: "פודינג חלבון", tag: "מתוק + חלבון", items: ["גביע פודינג חלבון"], kcal: 140, p: 18, c: 14, f: 3 },
+    { id: "t4", name: "אבטיח או מלון", tag: "מתוק", items: ["300 ג׳, קערה גדולה"], kcal: 90, p: 2, c: 22, f: 0 },
+    { id: "t5", name: "פופקורן", tag: "מלוח", items: ["25 ג׳ פופקורן, לא בחמאה"], kcal: 95, p: 3, c: 19, f: 1 },
+    { id: "t6", name: "בייגלה", tag: "מלוח", items: ["25 ג׳ בייגלה"], kcal: 95, p: 3, c: 20, f: 1 },
+    { id: "t0", name: "היום בלי", tag: "", note: "גם בסדר. שימי עין על הסיכום למעלה.", kcal: 0, p: 0, c: 0, f: 0 }
+  ]}
+];
+
+const DEFAULTS = { breakfast: "b1", lunch: "l1", afternoon: "a2", dinner: "d1", treat: "t1" };
+const STORE_KEY = "swap-menu-day-v2";
+const KCAL_MAX = 1800, PROT_MAX = 160;
+const fmt = n => n.toLocaleString("en-US");
+
+function loadSaved() {
+  try { const raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function save(sel) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(sel)); } catch (e) {}
+}
+
+function render() {
+  document.getElementById("meals").innerHTML = MEALS.map(meal => `
+    <section class="meal${meal.sweet ? " sweet" : ""}" aria-labelledby="h-${meal.key}">
+      <header><span class="when">${meal.when}</span><h2 id="h-${meal.key}">${meal.title}</h2><p class="muted">${meal.hint}</p></header>
+      <div class="options" role="radiogroup" aria-labelledby="h-${meal.key}">
+        ${meal.options.map(o => `
+          <div class="opt">
+            <input type="radio" name="${meal.key}" id="${o.id}" value="${o.id}">
+            <label for="${o.id}">
+              <div class="top"><h3>${o.name}</h3><span class="check" aria-hidden="true"></span></div>
+              ${o.tag ? `<span class="tag">${o.tag}</span>` : ""}
+              ${o.items ? `<ul>${o.items.map(i => `<li>${i}</li>`).join("")}</ul>` : `<p class="note">${o.note}</p>`}
+              <div class="macros">
+                <span class="kcal">${fmt(o.kcal)} <small>קק״ל</small></span>
+                <span class="m p">${o.p} ג׳ חלבון</span>
+                <span class="m">${o.c} ג׳ פחמימה</span>
+                <span class="m">${o.f} ג׳ שומן</span>
+              </div>
+            </label>
+          </div>`).join("")}
+      </div>
+    </section>`).join("");
+}
+
+function current() {
+  const sel = {};
+  MEALS.forEach(m => {
+    const el = document.querySelector(`input[name="${m.key}"]:checked`);
+    sel[m.key] = el ? el.value : null;
+  });
+  return sel;
+}
+function find(meal, id) { return meal.options.find(o => o.id === id); }
+function totals(sel) {
+  return MEALS.reduce((t, m) => {
+    const o = find(m, sel[m.key]);
+    if (o) { t.kcal += o.kcal; t.p += o.p; }
+    return t;
+  }, { kcal: 0, p: 0 });
+}
+function apply(sel) {
+  MEALS.forEach(m => {
+    const id = find(m, sel && sel[m.key]) ? sel[m.key] : DEFAULTS[m.key];
+    document.getElementById(id).checked = true;
+  });
+  update();
+}
+
+function setPill(el, text, cls) { el.textContent = text; el.className = "pill" + (cls ? " " + cls : ""); }
+
+function update() {
+  const sel = current();
+  const t = totals(sel);
+  document.getElementById("kcalNum").textContent = fmt(t.kcal);
+  document.getElementById("protNum").textContent = t.p;
+  document.getElementById("kcalFill").style.width = Math.min(t.kcal / KCAL_MAX, 1) * 100 + "%";
+  document.getElementById("protFill").style.width = Math.min(t.p / PROT_MAX, 1) * 100 + "%";
+  const kp = document.getElementById("kcalPill");
+  if (t.kcal < 1350) setPill(kp, "נמוך: אפשר להוסיף מתוק", "warn");
+  else if (t.kcal > 1650) setPill(kp, "גבוה: לבחור משהו קל יותר", "over");
+  else setPill(kp, "בטווח", "");
+  const pp = document.getElementById("protPill");
+  if (t.p < 105) setPill(pp, "נמוך: להוסיף יוגורט או שוקו חלבון", "warn");
+  else setPill(pp, "טוב", "");
+  document.getElementById("copyBox").hidden = true;
+  save(sel);
+}
+
+function randomDay() {
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  let sel;
+  for (let i = 0; i < 80; i++) {
+    sel = {};
+    MEALS.forEach(m => { sel[m.key] = pick(m.options.filter(o => o.id !== "t0")).id; });
+    const t = totals(sel);
+    if (t.kcal >= 1400 && t.kcal <= 1620 && t.p >= 110) break;
+  }
+  apply(sel);
+}
+
+function dayText() {
+  const sel = current();
+  const t = totals(sel);
+  const lines = [`התפריט שלי להיום: בערך ${fmt(t.kcal)} קק״ל, ${t.p} ג׳ חלבון`, ""];
+  MEALS.forEach(m => {
+    const o = find(m, sel[m.key]);
+    if (!o || o.id === "t0") return;
+    lines.push(`${m.short}: ${o.name} (${o.kcal} קק״ל, ${o.p} ג׳ חלבון)`);
+    (o.items || []).forEach(i => lines.push(`  - ${i}`));
+  });
+  return lines.join("\n");
+}
+
+function setupZones() {
+  const kz = document.getElementById("kcalZone");
+  kz.style.insetInlineStart = (1400 / KCAL_MAX * 100) + "%";
+  kz.style.width = (200 / KCAL_MAX * 100) + "%";
+  const pz = document.getElementById("protZone");
+  pz.style.insetInlineStart = (110 / PROT_MAX * 100) + "%";
+  pz.style.insetInlineEnd = "0";
+}
+
+render();
+setupZones();
+apply(loadSaved() || DEFAULTS);
+document.getElementById("meals").addEventListener("change", update);
+document.getElementById("randomBtn").addEventListener("click", randomDay);
+document.getElementById("copyBtn").addEventListener("click", e => {
+  const btn = e.currentTarget;
+  const text = dayText();
+  const box = document.getElementById("copyBox");
+  const fallback = () => {
+    box.hidden = false;
+    const ta = document.getElementById("copyText");
+    ta.value = text; ta.focus(); ta.select();
+  };
+  try {
+    navigator.clipboard.writeText(text).then(() => {
+      box.hidden = true;
+      clearTimeout(btn._t);
+      btn.textContent = "הועתק";
+      btn._t = setTimeout(() => { btn.textContent = "העתקת היום"; }, 1600);
+    }).catch(fallback);
+  } catch (err) { fallback(); }
+});
+</script>
+</body>
+</html>
